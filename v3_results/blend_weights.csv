@@ -1,0 +1,15 @@
+model,weight
+Logistic C=1,0.16074696028910554
+Logistic C=10,0.0
+ExtraTrees,0.0
+CatBoost depth=4,0.0
+CatBoost depth=6,0.0
+CatBoost depth=8,0.5200160744556187
+Tuned CatBoost,0.012203042817752035
+RBF SVM,0.0
+Linear SVM,0.0
+Rich logistic,0.0
+GraphSAGE,0.0
+GAT,0.10789559914582789
+V2 soft voting,0.19913832329169587
+Graph diffusion,0.0

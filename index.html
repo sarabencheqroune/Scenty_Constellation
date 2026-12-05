@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Scenty Constellation</title>
+  <style>
+    :root{
+      --bg:#512218;
+      --text:#fff6ee;
+      --cream:#fff0df;
+      --muted:#ffe4d3;
+      --muted-2:#f2d3c4;
+      --gold:#f4be86;
+      --gold-2:#e69d63;
+      --stroke:rgba(255,234,216,.28);
+      --stroke-soft:rgba(255,234,216,.16);
+      --fill:rgba(255,232,210,.12);
+      --fill-hover:rgba(255,232,210,.20);
+      --shadow:0 12px 36px rgba(44,12,5,.23);
+      --r-panel:22px;
+      --r-item:14px;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      --nav-h:68px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;min-height:100vh;color:var(--text);font:15px/1.5 var(--sans);
+      background:
+        linear-gradient(110deg, rgba(76,29,17,.56) 0%, rgba(85,34,20,.43) 34%, rgba(80,27,12,.28) 60%, rgba(52,15,7,.38) 100%),
+        radial-gradient(circle at 20% 15%, rgba(255,207,163,.24), transparent 45%),
+        url('/background.jpeg') center / cover no-repeat fixed;
+      background-color:var(--bg);
+    }
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    [hidden],.hidden{display:none!important}
+    h1,h2,h3,h4{font-family:var(--serif);font-weight:500;margin:0}
+    p{margin:0}
+
+    /* ---------- shell ---------- */
+    .topnav{
+      position:sticky;top:0;z-index:20;height:var(--nav-h);
+      display:flex;align-items:center;justify-content:space-between;gap:24px;
+      padding:0 clamp(16px,3vw,36px);
+      background:rgba(75,32,22,.70);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--stroke-soft);
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;letter-spacing:.02em;white-space:nowrap}
+    .brand-mark{
+      width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:16px;
+      background:linear-gradient(135deg, rgba(255,208,165,.5), rgba(236,142,88,.22));
+      border:1px solid var(--stroke);
+    }
+    .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs button{
+      border:0;background:transparent;color:var(--muted);padding:10px 16px;border-radius:999px;
+      white-space:nowrap;transition:background .15s,color .15s;
+    }
+    .tabs button:hover{background:var(--fill-hover);color:var(--cream)}
+    .tabs button.active{background:rgba(255,226,200,.18);color:var(--cream);box-shadow:inset 0 0 0 1px rgba(255,226,200,.28)}
+
+    .container{max-width:1360px;margin:0 auto;padding:28px clamp(16px,3vw,36px) 56px}
+    .page-head{margin-bottom:22px}
+    .page-head h2{font-size:clamp(28px,3.2vw,38px);line-height:1.1}
+    .page-head p{margin-top:8px;color:var(--muted);max-width:68ch}
+
+    .panel{
+      border-radius:var(--r-panel);padding:22px;
+      background:linear-gradient(145deg, rgba(255,231,207,.23), rgba(255,216,190,.12)), rgba(59,22,13,.48);
+      border:1px solid var(--stroke);box-shadow:var(--shadow);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    }
+    .panel > h3,.panel-head h3{font-size:20px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+    .panel-head p{color:var(--muted-2);font-size:13px;margin-top:4px;max-width:62ch}
+    .sub{color:var(--muted-2);font-size:13px}
+    .helper{color:var(--muted-2);font-size:12px}
+    .stack{display:grid;gap:18px}
+
+    /* ---------- form controls ---------- */
+    .field{display:grid;gap:7px;min-width:0;position:relative}
+    .field > label,.field > .lab{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+    input[type=text],input[type=number],select,.input{
+      width:100%;padding:12px 14px;border-radius:12px;outline:none;
+      background:rgba(255,235,216,.13);border:1px solid var(--stroke);
+    }
+    select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+    select option{background:#643322;color:var(--text)}
+    input:focus,select:focus{border-color:rgba(255,218,190,.5);box-shadow:0 0 0 3px rgba(246,190,133,.14)}
+    input[type=range]{width:100%;accent-color:var(--gold)}
+    .range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted-2)}
+    .btn{
+      border:0;border-radius:12px;padding:12px 18px;font-weight:700;color:#34130c;
+      background:linear-gradient(135deg, rgba(255,212,172,.96), rgba(231,145,89,.96));
+      box-shadow:0 8px 24px rgba(173,90,46,.25), inset 0 1px 0 rgba(255,255,255,.45);
+      transition:filter .15s, transform .15s;
+    }
+    .btn:hover:not(:disabled){filter:saturate(1.1) brightness(1.03)}
+    .btn.block{width:100%}
+    .btn.ghost{background:var(--fill);color:var(--cream);border:1px solid var(--stroke);box-shadow:none;font-weight:600}
+    .btn.ghost:hover:not(:disabled){background:var(--fill-hover)}
+    .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+
+    .suggest{
+      position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:10;
+      display:grid;gap:2px;max-height:260px;overflow:auto;padding:6px;
+      background:rgba(89,43,29,.98);border:1px solid var(--stroke);border-radius:14px;box-shadow:var(--shadow);
+    }
+    .suggest button{
+      text-align:left;padding:9px 11px;border:0;border-radius:9px;background:transparent;color:var(--cream);
+      display:flex;justify-content:space-between;gap:10px;
+    }
+    .suggest button small{color:var(--muted-2)}
+    .suggest button:hover,.suggest button:focus-visible{background:var(--fill-hover)}
+    .suggest .none{padding:9px 11px;color:var(--muted-2);font-size:13px}
+
+    .status{padding:11px 14px;border-radius:12px;background:var(--fill-hover);border:1px solid var(--stroke);font-size:14px}
+    .status.error{background:rgba(155,42,30,.30);border-color:rgba(255,136,114,.28);color:#ffd6ca}
+    .status.global{margin-bottom:18px}
+    .local-status{margin-top:12px}
+
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;
+      background:rgba(255,255,255,.09);border:1px solid var(--stroke-soft);color:var(--cream);
+    }
+    .chip.more{color:var(--muted-2);background:transparent}
+    button.chip{cursor:pointer}
+    button.chip:hover{background:var(--fill-hover)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{
+      display:inline-flex;padding:2px 9px;border-radius:999px;font-size:11px;
+      background:rgba(244,190,134,.16);color:var(--gold);border:1px solid rgba(244,190,134,.24);
+    }
+    .progress{height:6px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+    .progress > span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),#f0a26d)}
+    .empty{
+      display:grid;place-items:center;text-align:center;min-height:220px;padding:28px;
+      border:1px dashed var(--stroke);border-radius:var(--r-item);color:var(--muted-2);
+    }
+
+    /* ---------- recommender ---------- */
+    .workspace{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+    .side{position:sticky;top:calc(var(--nav-h) + 18px);display:grid;gap:18px}
+    .preview{
+      padding:16px;border-radius:var(--r-item);background:var(--fill);border:1px solid var(--stroke-soft);
+      display:grid;gap:8px;
+    }
+    .preview.empty-preview{color:var(--muted-2);font-size:13px;text-align:center;padding:20px}
+    .preview h4{font-size:21px;line-height:1.2}
+    .preview-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+    .tune{border-top:1px solid var(--stroke-soft);padding-top:16px;display:grid;gap:16px}
+    .tune summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none;display:flex;justify-content:space-between}
+    .tune summary::-webkit-details-marker{display:none}
+    .tune summary::after{content:"+";color:var(--muted-2)}
+    .tune[open] summary::after{content:"–"}
+    .tune-body{display:grid;gap:16px;margin-top:14px}
+
+    .results{display:grid;gap:10px}
+    .row{border-radius:var(--r-item);background:var(--fill);border:1px solid var(--stroke-soft);overflow:hidden;transition:border-color .15s}
+    .row:hover,.row.open{border-color:rgba(255,226,200,.28)}
+    .row-main{
+      width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) 120px;gap:14px;align-items:center;
+      padding:14px 16px;border:0;background:transparent;text-align:left;
+    }
+    .rank{font-family:var(--serif);font-size:20px;color:var(--gold);text-align:center}
+    .row-title{display:grid;gap:6px;min-width:0}
+    .row-title strong{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.2}
+    .row-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+    .row-score{display:grid;gap:6px;text-align:right}
+    .row-score b{font-size:18px;font-weight:600}
+    .row-detail{padding:0 16px 16px 62px;display:grid;gap:14px;border-top:1px solid var(--stroke-soft);padding-top:14px;margin:0 0 0}
+    .meter{display:grid;grid-template-columns:130px 1fr 54px;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+    .meter b{text-align:right;color:var(--cream);font-weight:600}
+    .row-detail .label{font-size:12px;color:var(--muted-2);margin-bottom:6px}
+    .legend-note{font-size:12px;color:var(--muted-2)}
+
+    /* ---------- graph ---------- */
+    .toolbar{display:grid;grid-template-columns:150px minmax(220px,1.4fr) 170px auto;gap:14px;align-items:end}
+    .graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+    #network{
+      display:block;width:100%;height:clamp(420px,66vh,680px);border-radius:var(--r-item);
+      background:rgba(67,26,17,.46);border:1px solid var(--stroke-soft);touch-action:none;cursor:grab;
+    }
+    #network:active{cursor:grabbing}
+    .canvas-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+    .inspector{position:sticky;top:calc(var(--nav-h) + 18px);display:grid;gap:16px;max-height:calc(100vh - var(--nav-h) - 40px);overflow:auto}
+    .inspector h4{font-size:22px;line-height:1.2}
+    .neighbors{display:grid;gap:10px}
+    .neighbor{display:grid;gap:5px;font-size:13px}
+    .neighbor .top{display:flex;justify-content:space-between;gap:10px}
+    .neighbor .top span:last-child{color:var(--muted-2)}
+    .section-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+
+    /* ---------- classifier ---------- */
+    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+    .note-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+    .selected-notes{min-height:44px;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-content:flex-start}
+    .try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:12px;color:var(--muted-2)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .verdict{display:grid;gap:4px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--stroke-soft)}
+    .verdict h3{font-size:34px;line-height:1.1}
+    .prob{display:grid;gap:6px;margin-bottom:12px}
+    .prob .top{display:flex;justify-content:space-between;font-size:14px}
+    .prob.lead .top{color:var(--gold)}
+
+    /* ---------- metrics ---------- */
+    .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+    .kpi{padding:16px;border-radius:var(--r-item);background:rgba(255,255,255,.08);border:1px solid var(--stroke-soft)}
+    .kpi span{font-size:13px;color:var(--muted)}
+    .kpi strong{display:block;font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.1;margin:8px 0 4px}
+    .bar-row{display:grid;gap:6px;margin-bottom:14px}
+    .bar-row .top{display:flex;justify-content:space-between;font-size:14px}
+    .bar-row.best .top span{color:var(--gold)}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:640px}
+    th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--stroke-soft);font-size:14px}
+    th{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+    td.num{font-variant-numeric:tabular-nums}
+    td.best{color:var(--gold);font-weight:700}
+    .methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .method{padding:14px;border-radius:var(--r-item);background:var(--fill);border:1px solid var(--stroke-soft)}
+    .method h4{font-size:17px;margin-bottom:6px}
+    details.fold > summary{cursor:pointer;font-family:var(--serif);font-size:20px;list-style:none;display:flex;justify-content:space-between}
+    details.fold > summary::-webkit-details-marker{display:none}
+    details.fold > summary::after{content:"+";color:var(--muted-2)}
+    details.fold[open] > summary::after{content:"–"}
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1100px){
+      .workspace,.graph-layout,.split{grid-template-columns:1fr}
+      .side,.inspector{position:static;max-height:none}
+      .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .toolbar .btn{grid-column:1/-1}
+      .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media (max-width:720px){
+      .brand span.word{display:none}
+      .row-main{grid-template-columns:26px minmax(0,1fr)}
+      .row-score{grid-column:2;text-align:left;grid-template-columns:60px 1fr;align-items:center}
+      .row-detail{padding-left:16px}
+      .meter{grid-template-columns:100px 1fr 48px}
+      .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .methods{grid-template-columns:1fr}
+      .toolbar{grid-template-columns:1fr}
+      .note-row{grid-template-columns:1fr}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  
+    .page-head{text-shadow:0 2px 12px rgba(40,10,3,.85)}
+    input::placeholder{color:var(--muted-2);opacity:1}
+</style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="brand"><div class="brand-mark">✦</div><span class="word">Scenty Constellation</span></div>
+    <nav class="tabs" id="nav" aria-label="Sections">
+      <button class="active" data-page="rec">Recommender</button>
+      <button data-page="graph">Constellation</button>
+      <button data-page="classify">Family classifier</button>
+      <button data-page="metrics">Model results</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="status" class="status global hidden" role="status" aria-live="polite"></div>
+
+    <div class="page-head">
+      <h2 id="topTitle">Find your next signature</h2>
+      <p id="topText"></p>
+    </div>
+
+    <!-- ===================== RECOMMENDER ===================== -->
+    <section class="page" id="rec">
+      <div class="workspace">
+        <aside class="side">
+          <div class="panel stack">
+            <div class="field">
+              <label for="query">Perfume</label>
+              <input type="text" id="query" autocomplete="off" placeholder="Search by name or brand">
+              <div id="querySuggestions" class="suggest hidden" aria-label="Matching perfumes"></div>
+            </div>
+
+            <div id="selectedPreview" class="preview empty-preview">Choose a perfume to see its brand, family and notes.</div>
+
+            <details class="tune" open>
+              <summary>Tune the blend</summary>
+              <div class="tune-body">
+                <div class="field">
+                  <div class="lab"><span>Similarity vs. network</span><strong id="weightLabel">40% network</strong></div>
+                  <input id="weight" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="Similarity versus network weight">
+                  <div class="range-ends"><span>Notes only</span><span>Network only</span></div>
+                </div>
+                <div class="field">
+                  <label for="top">Number of matches</label>
+                  <input id="top" type="number" min="1" max="50" value="10">
+                </div>
+              </div>
+            </details>
+
+            <button class="btn block" id="recommend">Show recommendations</button>
+            <div id="recommendStatus" class="status local-status hidden" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Recommendations</h3>
+              <p id="recommendIntro">Pick a perfume and press “Show recommendations”. Select any result to see how its score is built.</p>
+            </div>
+          </div>
+          <div id="matches" class="results">
+            <div class="empty">Your ranked matches will appear here.</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== CONSTELLATION ===================== -->
+    <section class="page" id="graph" hidden>
+      <div class="stack">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="field">
+              <label for="mode">Explore by</label>
+              <select id="mode">
+                <option value="neighborhood">Neighborhood</option>
+                <option value="community">Community</option>
+              </select>
+            </div>
+            <div class="field" id="focusLabel">
+              <label for="focus">Focus perfume</label>
+              <input type="text" id="focus" autocomplete="off" placeholder="Search by name or brand">
+              <div id="focusSuggestions" class="suggest hidden" aria-label="Matching perfumes"></div>
+            </div>
+            <div class="field hidden" id="groupLabel">
+              <label for="group">Community</label>
+              <select id="group"></select>
+            </div>
+            <div class="field">
+              <label for="color">Color by</label>
+              <select id="color">
+                <option value="family">Family</option>
+                <option value="community">Community</option>
+              </select>
+            </div>
+            <button class="btn" id="draw">Draw graph</button>
+          </div>
+          <div id="drawStatus" class="status local-status hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="graph-layout">
+          <div class="panel">
+            <div class="canvas-bar">
+              <p id="graphinfo" class="sub">Pick a perfume or a community, then draw the graph.</p>
+              <button class="btn ghost small" id="reset">Reset zoom</button>
+            </div>
+            <svg id="network" viewBox="0 0 800 520" aria-label="Perfume graph"></svg>
+            <div class="legend" id="graphLegend"></div>
+            <p class="legend-note" style="margin-top:10px">Scroll to zoom, drag to pan, click a node to inspect it.</p>
+          </div>
+          <aside class="panel inspector" id="inspect">
+            <div class="empty" style="min-height:160px">Select a node to see its notes and closest neighbors.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CLASSIFIER ===================== -->
+    <section class="page" id="classify" hidden>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Fragrance notes</h3>
+              <p>Add the notes of a fragrance. Notes the model doesn’t recognize are ignored.</p>
+            </div>
+          </div>
+          <div class="note-row">
+            <div class="field">
+              <label for="note">Add a note</label>
+              <input type="text" id="note" autocomplete="off" placeholder="e.g. vanilla, patchouli, rose">
+              <div id="noteSuggestions" class="suggest hidden" aria-label="Matching notes"></div>
+            </div>
+            <button class="btn" id="add">Add</button>
+          </div>
+          <div class="try" id="tryNotes"></div>
+          <div id="tags" class="selected-notes"></div>
+          <div class="actions">
+            <button class="btn" id="predict">Predict family</button>
+            <button class="btn ghost" id="clearNotes">Clear</button>
+          </div>
+          <div id="predictStatus" class="status local-status hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="panel" id="prediction"></div>
+      </div>
+    </section>
+
+    <!-- ===================== METRICS ===================== -->
+    <section class="page" id="metrics" hidden>
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Best score per metric</h3>
+              <p>Clustering (NMI, AMI, ARI) and classification (accuracy, macro-F1) measure different things, so compare them separately.</p>
+            </div>
+          </div>
+          <div class="kpis" id="metricCards">
+            <div class="kpi"><span>NMI</span><strong>—</strong></div>
+            <div class="kpi"><span>AMI</span><strong>—</strong></div>
+            <div class="kpi"><span>ARI</span><strong>—</strong></div>
+            <div class="kpi"><span>Accuracy</span><strong>—</strong></div>
+            <div class="kpi"><span>Macro-F1</span><strong>—</strong></div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Compare models</h3>
+              <div class="field" style="min-width:150px">
+                <label for="metric" class="helper">Metric</label>
+                <select id="metric">
+                  <option value="NMI">NMI</option>
+                  <option value="AMI">AMI</option>
+                  <option value="ARI">ARI</option>
+                  <option value="accuracy">Accuracy</option>
+                  <option value="macro_F1">Macro-F1</option>
+                </select>
+              </div>
+            </div>
+            <div id="bars"></div>
+          </div>
+
+          <div class="panel">
+            <details class="fold" open>
+              <summary>About the methods</summary>
+              <div class="stack" style="margin-top:14px">
+                <div class="method"><h4>Louvain</h4><p class="sub">Finds communities by optimizing modularity.</p></div>
+                <div class="method"><h4>Label propagation</h4><p class="sub">Labels spread through neighbors and can collapse into giant blocks on dense graphs.</p></div>
+                <div class="method"><h4>CatBoost and ensembles</h4><p class="sub">Supervised models trained on labeled perfumes using note-derived features.</p></div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>All scores</h3><span class="helper">Best value in each column is highlighted</span></div>
+          <div class="table-wrap" id="table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (x) => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pct = (x) => (100 * x).toFixed(1) + '%';
+    const score4 = (x) => typeof x === 'number' ? x.toFixed(4) : '—';
+    const chipHtml = (items = [], limit = Infinity) => {
+      const shown = items.slice(0, limit).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+      const extra = items.length - limit;
+      return shown + (extra > 0 ? `<span class="chip more">+${extra} more</span>` : '');
+    };
+    const progress = (v) => `<div class="progress"><span style="width:${Math.max(0, Math.min(100, 100 * v))}%"></span></div>`;
+
+    let catalogue = [];
+    let noteList = [];
+    let selectedNotes = [];
+    let metricRows = [];
+    let graphData = null;
+    let lastResults = [];
+    let selectedNodeId = null;
+    let catalogError = '';
+    const pageMeta = {
+      rec: {
+        title: 'Find your next signature',
+        text: 'Search a perfume, then choose how much the matches lean on direct note similarity versus the wider scent network.'
+      },
+      graph: {
+        title: 'Explore the scent network',
+        text: 'Draw one perfume’s neighborhood or a whole community, then click a node to inspect its notes and closest neighbors.'
+      },
+      classify: {
+        title: 'Predict a fragrance family',
+        text: 'Build a profile from notes and see which family the exported models predict, with probabilities.'
+      },
+      metrics: {
+        title: 'Model performance',
+        text: 'Scores exported from the V3 notebook. Validation results are preliminary until held-out testing finishes.'
+      }
+    };
+
+    async function api(path, params = {}, body) {
+      const query = new URLSearchParams(params).toString();
+      const res = await fetch('/api/' + path + (query ? '?' + query : ''), body ? {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      } : {});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Request failed');
+      return data;
+    }
+
+    function setStatus(message = '', isError = false) {
+      const box = $('status');
+      box.textContent = message;
+      box.classList.toggle('hidden', !message);
+      box.classList.toggle('error', !!isError && !!message);
+    }
+    function localStatus(id, message, error = false) {
+      const box = $(id + 'Status');
+      if (!box) { setStatus(message, error); return; }
+      box.textContent = message;
+      box.classList.toggle('hidden', !message);
+      box.classList.toggle('error', error);
+    }
+    async function run(button, fn) {
+      const status = (msg, error = false) => button ? localStatus(button.id, msg, error) : setStatus(msg, error);
+      status('Loading…');
+      if (button) button.disabled = true;
+      try { await fn(); status(''); }
+      catch (err) { status(err.message || 'Something went wrong.', true); }
+      finally { if (button) button.disabled = false; }
+    }
+
+    function perfumeLabel(p) { return `${p.name} — ${p.brand} [${p.id}]`; }
+    const norm = x => String(x ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+
+    /* ---------- perfume search ---------- */
+    function candidates(value) {
+      const q = norm(value);
+      if (!q) return [];
+      return catalogue.filter(p => q.split(' ').every(t => norm(perfumeLabel(p)).includes(t)))
+        .sort((a, b) => Number(norm(b.name) === q) - Number(norm(a.name) === q) || String(a.name).localeCompare(String(b.name)));
+    }
+    function perfumeFromInput(inputId) {
+      if (!catalogue.length) throw new Error(catalogError || 'The perfume catalogue is not loaded yet. Refresh the page and check your v3_results files.');
+      const q = norm($(inputId).value);
+      if (!q) throw new Error('Enter a perfume name or brand.');
+      const full = catalogue.filter(p => norm(perfumeLabel(p)) === q);
+      if (full.length === 1) return full[0];
+      const exact = catalogue.filter(p => norm(p.name) === q || norm(`${p.name} — ${p.brand}`) === q);
+      if (exact.length === 1) return exact[0];
+      const matches = candidates(q);
+      if (!exact.length && matches.length === 1) return matches[0];
+      renderSuggestions(inputId);
+      throw new Error(matches.length ? 'Several perfumes match. Choose one from the list.' : 'No matching perfume in your dataset. Try another name or brand.');
+    }
+    function renderSuggestions(id) {
+      const host = $(id + 'Suggestions');
+      host.replaceChildren();
+      const value = $(id).value;
+      host.classList.toggle('hidden', !norm(value));
+      if (!norm(value)) return;
+      const matches = candidates(value);
+      if (!matches.length) {
+        const none = document.createElement('div');
+        none.className = 'none';
+        none.textContent = catalogError || (catalogue.length ? 'No matching perfumes.' : 'Catalogue is loading…');
+        host.append(none);
+        return;
+      }
+      for (const p of matches.slice(0, 10)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.innerHTML = `<span>${esc(p.name)}</span><small>${esc(p.brand)}</small>`;
+        btn.addEventListener('click', () => {
+          $(id).value = perfumeLabel(p);
+          host.classList.add('hidden');
+          localStatus(id === 'query' ? 'recommend' : 'draw', '');
+          if (id === 'query') renderPreview(p);
+        });
+        host.append(btn);
+      }
+    }
+    for (const id of ['query', 'focus']) {
+      $(id).addEventListener('input', () => { renderSuggestions(id); if (id === 'query') renderPreview(null); });
+      $(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); $(id === 'query' ? 'recommend' : 'draw').click(); }
+        if (e.key === 'Escape') $(id + 'Suggestions').classList.add('hidden');
+      });
+      $(id).addEventListener('focus', () => renderSuggestions(id));
+    }
+    document.addEventListener('click', e => {
+      for (const id of ['query', 'focus', 'note']) {
+        if (e.target !== $(id) && !$(id + 'Suggestions').contains(e.target)) $(id + 'Suggestions').classList.add('hidden');
+      }
+    });
+
+    /* ---------- navigation ---------- */
+    function updateTopBar(pageId) {
+      const meta = pageMeta[pageId];
+      $('topTitle').textContent = meta.title;
+      $('topText').textContent = meta.text;
+    }
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(s => { s.hidden = s.id !== pageId; });
+      document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      updateTopBar(pageId);
+      window.scrollTo({top: 0});
+      if (pageId === 'metrics' && !metricRows.length) run(null, async () => {
+        metricRows = await api('metrics');
+        renderMetrics();
+      });
+    }
+    $('nav').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-page]');
+      if (btn) showPage(btn.dataset.page);
+    });
+
+    /* ---------- recommender ---------- */
+    function renderPreview(perfume) {
+      const host = $('selectedPreview');
+      if (!perfume) {
+        host.className = 'preview empty-preview';
+        host.innerHTML = 'Choose a perfume to see its brand, family and notes.';
+        return;
+      }
+      host.className = 'preview';
+      host.innerHTML = `
+        <h4>${esc(perfume.name)}</h4>
+        <div class="row-meta"><span class="sub">${esc(perfume.brand)}</span><span class="tag">${esc(perfume.family)}</span><span class="sub">Community ${esc(perfume.community)}</span></div>
+        <div class="chips">${chipHtml(perfume.notes || [], 12)}</div>
+        <div class="preview-actions"><button type="button" class="btn ghost small" data-open-graph="${esc(perfume.id)}">View in constellation</button></div>
+      `;
+    }
+
+    function meter(label, value) {
+      return `<div class="meter"><span>${label}</span>${progress(value)}<b>${pct(value)}</b></div>`;
+    }
+    function renderRow(p, rank) {
+      return `
+        <article class="row" data-id="${esc(p.id)}">
+          <button type="button" class="row-main" aria-expanded="false">
+            <span class="rank">${rank + 1}</span>
+            <span class="row-title">
+              <strong>${esc(p.name)}</strong>
+              <span class="row-meta"><span class="sub">${esc(p.brand)}</span><span class="tag">${esc(p.family)}</span></span>
+              ${p.shared_notes && p.shared_notes.length ? `<span class="chips">${chipHtml(p.shared_notes, 4)}</span>` : ''}
+            </span>
+            <span class="row-score"><b>${pct(p.score)}</b>${progress(p.score)}</span>
+          </button>
+          <div class="row-detail" hidden>
+            ${meter('Note similarity', p.similarity)}
+            ${meter('Network proximity', p.pagerank)}
+            <div>
+              <div class="label">Shared notes (${(p.shared_notes || []).length})</div>
+              <div class="chips">${p.shared_notes && p.shared_notes.length ? chipHtml(p.shared_notes) : '<span class="helper">No shared notes.</span>'}</div>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="btn ghost small" data-search-id="${esc(p.id)}">Recommend from this</button>
+              <button type="button" class="btn ghost small" data-open-graph="${esc(p.id)}">View in constellation</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    $('weight').addEventListener('input', () => {
+      $('weightLabel').textContent = pct(Number($('weight').value)) + ' network';
+    });
+    $('query').addEventListener('change', () => {
+      try { renderPreview(perfumeFromInput('query')); } catch { renderPreview(null); }
+    });
+
+    $('recommend').addEventListener('click', () => run($('recommend'), async () => {
+      const perfume = perfumeFromInput('query');
+      renderPreview(perfume);
+      $('querySuggestions').classList.add('hidden');
+      $('query').value = perfumeLabel(perfume);
+      const list = await api('recommend', {
+        id: perfume.id,
+        graph_weight: $('weight').value,
+        top_k: $('top').value
+      });
+      lastResults = list;
+      $('recommendIntro').textContent = list.length
+        ? `Top ${list.length} for ${perfume.name}. Score blends note similarity with network proximity. Select a row for the breakdown.`
+        : `No matches for ${perfume.name}.`;
+      $('matches').innerHTML = list.length
+        ? list.map((p, i) => renderRow(p, i)).join('')
+        : '<div class="empty">No positive matches under the current settings. Try lowering the network weight.</div>';
+    }));
+
+    $('matches').addEventListener('click', e => {
+      const search = e.target.closest('[data-search-id]');
+      const graphBtn = e.target.closest('[data-open-graph]');
+      if (search) {
+        const p = catalogue.find(x => x.id === search.dataset.searchId);
+        if (p) { $('query').value = perfumeLabel(p); renderPreview(p); $('recommend').click(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+        return;
+      }
+      if (graphBtn) return; // handled globally
+      const main = e.target.closest('.row-main');
+      if (!main) return;
+      const row = main.closest('.row');
+      const detail = row.querySelector('.row-detail');
+      const open = detail.hidden;
+      detail.hidden = !open;
+      row.classList.toggle('open', open);
+      main.setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-graph]');
+      if (!btn) return;
+      const p = catalogue.find(x => x.id === btn.dataset.openGraph);
+      if (!p) return;
+      $('mode').value = 'neighborhood';
+      syncGraphMode();
+      $('focus').value = perfumeLabel(p);
+      showPage('graph');
+      $('draw').click();
+    });
+
+    /* ---------- constellation ---------- */
+    function syncGraphMode() {
+      const community = $('mode').value === 'community';
+      $('focusLabel').classList.toggle('hidden', community);
+      $('groupLabel').classList.toggle('hidden', !community);
+    }
+    $('mode').addEventListener('change', syncGraphMode);
+    syncGraphMode();
+
+    const svg = $('network');
+    const NS = 'http://www.w3.org/2000/svg';
+    let view = [0, 0, 800, 520];
+    let drag = null;
+    function setView() { svg.setAttribute('viewBox', view.join(' ')); }
+    $('reset').addEventListener('click', () => { view = [0, 0, 800, 520]; setView(); });
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      if (view[2] * factor < 90 || view[2] * factor > 2400) return;
+      view = [view[0] + view[2] * (1 - factor) / 2, view[1] + view[3] * (1 - factor) / 2, view[2] * factor, view[3] * factor];
+      setView();
+    }, {passive: false});
+    svg.onpointerdown = (e) => {
+      if (e.target.tagName === 'circle') return;
+      drag = [e.clientX, e.clientY, ...view];
+      svg.setPointerCapture(e.pointerId);
+    };
+    svg.onpointermove = (e) => {
+      if (!drag) return;
+      view[0] = drag[2] - (e.clientX - drag[0]) * view[2] / svg.clientWidth;
+      view[1] = drag[3] - (e.clientY - drag[1]) * view[3] / svg.clientHeight;
+      setView();
+    };
+    svg.onpointerup = svg.onpointercancel = () => { drag = null; };
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    }
+
+    function renderInspector(node) {
+      selectedNodeId = node.id;
+      svg.querySelectorAll('circle').forEach(c => {
+        const on = c.dataset.id === node.id;
+        c.setAttribute('stroke-width', on ? 3 : 1.1);
+        c.setAttribute('r', on ? 11 : 8);
+      });
+      svg.querySelectorAll('.node-label').forEach(t => t.remove());
+      const sel = svg.querySelector(`circle[data-id="${CSS.escape(node.id)}"]`);
+      if (sel) {
+        const label = el('text', {
+          class: 'node-label', x: sel.getAttribute('cx'), y: Number(sel.getAttribute('cy')) - 17,
+          'text-anchor': 'middle', fill: '#fff6ee', 'font-size': 13, 'paint-order': 'stroke',
+          stroke: 'rgba(20,4,3,.85)', 'stroke-width': 4, 'pointer-events': 'none'
+        });
+        label.textContent = node.name;
+        svg.append(label);
+      }
+      const neighbors = node.neighbors || [];
+      $('inspect').innerHTML = `
+        <div>
+          <h4>${esc(node.name)}</h4>
+          <div class="row-meta" style="margin-top:8px"><span class="sub">${esc(node.brand)}</span><span class="tag">${esc(node.family)}</span><span class="sub">Community ${esc(node.community)}</span></div>
+        </div>
+        <div>
+          <div class="section-label">Notes</div>
+          <div class="chips">${chipHtml(node.notes || [], 14)}</div>
+        </div>
+        <div>
+          <div class="section-label">Closest neighbors</div>
+          ${neighbors.length
+            ? `<div class="neighbors">${neighbors.map(n => `
+                <div class="neighbor"><div class="top"><span>${esc(n.name)}</span><span>${pct(n.weight)}</span></div>${progress(n.weight)}</div>`).join('')}</div>`
+            : '<p class="helper">No neighbors in the visible subset.</p>'}
+        </div>
+        <div class="preview-actions">
+          <button type="button" class="btn ghost small" data-search-id="${esc(node.id)}" id="inspectRec">Recommend from this</button>
+          <button type="button" class="btn ghost small" data-open-graph="${esc(node.id)}">Center graph here</button>
+        </div>`;
+    }
+    $('inspect').addEventListener('click', e => {
+      const search = e.target.closest('[data-search-id]');
+      if (!search) return;
+      const p = catalogue.find(x => x.id === search.dataset.searchId);
+      if (!p) return;
+      $('query').value = perfumeLabel(p);
+      renderPreview(p);
+      showPage('rec');
+      $('recommend').click();
+    });
+
+    function renderLegend(groups, palette) {
+      const shown = groups.slice(0, 14);
+      $('graphLegend').innerHTML = shown.map((g, i) => `<span class="chip"><span class="dot" style="background:${palette[i % palette.length]}"></span>${esc(g)}</span>`).join('')
+        + (groups.length > shown.length ? `<span class="chip more">+${groups.length - shown.length} more</span>` : '');
+    }
+
+    function renderGraph() {
+      if (!graphData) return;
+      svg.replaceChildren();
+      $('reset').click();
+      const map = new Map(graphData.nodes.map(n => [n.id, n]));
+      const xy = (n) => [400 + n.x * 338, 260 + n.y * 214];
+      const palette = ['#f4be86', '#e68d8d', '#9ac2cc', '#b6cf8d', '#d7b1e2', '#f2d093', '#dfa87a', '#9cb8de', '#8ac6ad', '#cab4a6'];
+      const colorKey = $('color').value;
+      const groups = [...new Set(graphData.nodes.map(n => String(n[colorKey])))].sort();
+      renderLegend(groups, palette);
+
+      for (const edge of graphData.edges) {
+        const a = map.get(edge.source), b = map.get(edge.target);
+        if (!a || !b) continue;
+        const [x1, y1] = xy(a), [x2, y2] = xy(b);
+        svg.append(el('line', {x1, y1, x2, y2, stroke: 'rgba(255,229,206,.26)', 'stroke-width': Math.max(.8, 2.8 * edge.weight)}));
+      }
+      for (const node of graphData.nodes) {
+        const [cx, cy] = xy(node);
+        const fill = palette[groups.indexOf(String(node[colorKey])) % palette.length];
+        const circle = el('circle', {
+          cx, cy, r: 8, fill, stroke: '#fff7ef', 'stroke-width': 1.1, tabindex: 0, role: 'button',
+          'aria-label': perfumeLabel(node), 'data-id': node.id,
+          style: 'filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); cursor:pointer;'
+        });
+        const title = el('title');
+        title.textContent = perfumeLabel(node);
+        circle.append(title);
+        const open = () => renderInspector(node);
+        circle.onclick = open;
+        circle.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+        svg.append(circle);
+      }
+      $('graphinfo').textContent = `${graphData.nodes.length} perfumes, ${graphData.edges.length} links${graphData.truncated ? ' (limited to the strongest 60)' : ''}`;
+      if (graphData.nodes.length) renderInspector(graphData.nodes[0]);
+    }
+
+    $('draw').addEventListener('click', () => run($('draw'), async () => {
+      const params = {
+        mode: $('mode').value,
+        limit: 60,
+        id: $('mode').value === 'community' ? $('group').value : perfumeFromInput('focus').id
+      };
+      $('focusSuggestions').classList.add('hidden');
+      graphData = await api('graph', params);
+      renderGraph();
+    }));
+
+    /* ---------- classifier ---------- */
+    function emptyPrediction() {
+      $('prediction').innerHTML = `
+        <div class="panel-head"><div><h3>Predicted family</h3></div></div>
+        <div class="empty">Add at least one note and press “Predict family”.</div>`;
+    }
+    function renderTags() {
+      $('tags').innerHTML = selectedNotes.length
+        ? selectedNotes.map((n, i) => `<button type="button" class="chip" data-index="${i}" aria-label="Remove ${esc(n)}">${esc(n)} ×</button>`).join('')
+        : '<span class="helper">No notes added yet.</span>';
+    }
+    function noteMatches(value) {
+      const q = norm(value);
+      if (!q) return [];
+      const starts = noteList.filter(n => norm(n).startsWith(q));
+      const has = noteList.filter(n => !norm(n).startsWith(q) && norm(n).includes(q));
+      return [...starts, ...has].filter(n => !selectedNotes.includes(n));
+    }
+    function renderNoteSuggestions() {
+      const host = $('noteSuggestions');
+      host.replaceChildren();
+      const matches = noteMatches($('note').value);
+      host.classList.toggle('hidden', !norm($('note').value));
+      if (!norm($('note').value)) return;
+      if (!matches.length) {
+        const none = document.createElement('div');
+        none.className = 'none';
+        none.textContent = 'No known note matches. It will be ignored if you add it.';
+        host.append(none);
+        return;
+      }
+      for (const n of matches.slice(0, 8)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = n;
+        b.addEventListener('click', () => addNote(n));
+        host.append(b);
+      }
+    }
+    function addNote(note) {
+      note = String(note).trim();
+      if (note && !selectedNotes.includes(note)) selectedNotes.push(note);
+      $('note').value = '';
+      $('noteSuggestions').classList.add('hidden');
+      renderTags();
+    }
+    $('note').addEventListener('input', renderNoteSuggestions);
+    $('note').addEventListener('focus', renderNoteSuggestions);
+    $('note').addEventListener('keydown', e => {
+      if (e.key === 'Escape') $('noteSuggestions').classList.add('hidden');
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const typed = $('note').value.trim();
+      const exact = noteList.find(n => norm(n) === norm(typed));
+      const first = noteMatches(typed)[0];
+      addNote(exact || first || typed);
+    });
+    $('add').addEventListener('click', () => {
+      const typed = $('note').value.trim();
+      const exact = noteList.find(n => norm(n) === norm(typed));
+      addNote(exact || noteMatches(typed)[0] || typed);
+    });
+    $('tags').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-index]');
+      if (!btn) return;
+      selectedNotes.splice(Number(btn.dataset.index), 1);
+      renderTags();
+    });
+    $('tryNotes').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-note]');
+      if (btn) addNote(btn.dataset.note);
+    });
+    $('clearNotes').addEventListener('click', () => {
+      selectedNotes = [];
+      renderTags();
+      emptyPrediction();
+    });
+
+    let showAllProbs = false;
+    let lastPrediction = null;
+    function renderPrediction() {
+      const r = lastPrediction;
+      if (!r) return;
+      const probs = showAllProbs ? r.probabilities : r.probabilities.slice(0, 5);
+      $('prediction').innerHTML = `
+        <div class="verdict">
+          <span class="sub">Predicted family</span>
+          <h3>${esc(r.family)}</h3>
+          <span class="sub">${pct(r.probabilities[0].probability)} probability · ${esc(r.method || "Inductive classifier")}</span>
+        </div>
+        ${probs.map((p, i) => `
+          <div class="prob ${i === 0 ? 'lead' : ''}">
+            <div class="top"><span>${esc(p.family)}</span><strong>${pct(p.probability)}</strong></div>
+            ${progress(p.probability)}
+          </div>`).join('')}
+        ${r.probabilities.length > 5 ? `<button type="button" class="btn ghost small" id="toggleProbs">${showAllProbs ? 'Show top 5' : `Show all ${r.probabilities.length}`}</button>` : ''}
+        ${r.ignored_notes && r.ignored_notes.length ? `<p class="helper" style="margin-top:14px">Ignored (not recognized): ${esc(r.ignored_notes.join(', '))}</p>` : ''}
+      `;
+      const t = $('toggleProbs');
+      if (t) t.onclick = () => { showAllProbs = !showAllProbs; renderPrediction(); };
+    }
+    $('predict').addEventListener('click', () => run($('predict'), async () => {
+      lastPrediction = await api('predict-family', {}, {notes: selectedNotes});
+      showAllProbs = false;
+      renderPrediction();
+    }));
+
+    /* ---------- metrics ---------- */
+    const metricCols = [['NMI', 'NMI'], ['AMI', 'AMI'], ['ARI', 'ARI'], ['accuracy', 'Accuracy'], ['macro_F1', 'Macro-F1']];
+    function renderMetricCards() {
+      const best = (metric) => metricRows.filter(r => typeof r[metric] === 'number').sort((a, b) => b[metric] - a[metric])[0];
+      $('metricCards').innerHTML = metricCols.map(([key, label]) => {
+        const row = best(key);
+        return `<div class="kpi"><span>${label}</span><strong>${row ? score4(row[key]) : '—'}</strong><div class="helper">${row ? esc(row.model) : 'Not available'}</div></div>`;
+      }).join('');
+    }
+    function renderMetrics() {
+      $('topText').textContent = 'Evaluation stage: ' + (metricRows[0]?.stage || 'unknown') + '. Compare models within the same task.';
+      renderMetricCards();
+      const metric = $('metric').value;
+      const sortable = metricRows.filter(r => typeof r[metric] === 'number').sort((a, b) => b[metric] - a[metric]);
+      $('bars').innerHTML = sortable.length
+        ? sortable.map((r, i) => `
+            <div class="bar-row ${i === 0 ? 'best' : ''}">
+              <div class="top"><span>${esc(r.model)}</span><strong>${score4(r[metric])}</strong></div>
+              ${progress(r[metric])}
+            </div>`).join('')
+        : `<div class="empty">No scores available for ${esc(metric)}.</div>`;
+
+      const cols = ['model', 'NMI', 'AMI', 'ARI', 'accuracy', 'macro_F1'];
+      const top = {};
+      for (const c of cols.slice(1)) {
+        const vals = metricRows.map(r => r[c]).filter(v => typeof v === 'number');
+        top[c] = vals.length ? Math.max(...vals) : null;
+      }
+      $('table').innerHTML = `
+        <table>
+          <thead><tr>${cols.map(c => `<th>${esc(metricCols.find(m => m[0] === c)?.[1] || 'Model')}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${metricRows.map(r => `<tr>${cols.map(c => {
+              const v = r[c];
+              if (typeof v !== 'number') return `<td>${esc(v ?? '—')}</td>`;
+              return `<td class="num ${v === top[c] ? 'best' : ''}">${score4(v)}</td>`;
+            }).join('')}</tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+    $('metric').addEventListener('change', renderMetrics);
+
+    /* ---------- init ---------- */
+    async function init() {
+      let d;
+      try { d = await api('catalog'); }
+      catch (e) {
+        catalogError = e.message;
+        localStatus('recommend', catalogError, true);
+        localStatus('draw', catalogError, true);
+        throw e;
+      }
+      catalogError = '';
+      catalogue = d.perfumes;
+      noteList = d.notes || [];
+      $('group').innerHTML = d.communities.map(c => `<option value="${esc(c.id)}">Community ${esc(c.id)} (${c.count} perfumes)</option>`).join('');
+      const starters = ['vanilla', 'rose', 'bergamot', 'sandalwood', 'jasmine', 'musk'].filter(s => noteList.some(n => norm(n) === s));
+      $('tryNotes').innerHTML = starters.length
+        ? 'Try: ' + starters.map(s => `<button type="button" class="chip" data-note="${esc(noteList.find(n => norm(n) === s))}">${esc(s)}</button>`).join('')
+        : '';
+      if (!d.classifier_ready) {
+        $('prediction').innerHTML = `<div class="empty">The classifier export isn’t available yet. Place a compatible <code>trained_models.joblib</code> in <code>v3_results/</code>.</div>`;
+      }
+    }
+
+    renderPreview(null);
+    renderTags();
+    emptyPrediction();
+    showPage('rec');
+    run(null, init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+flask
+numpy
+pandas
+scipy
+networkx
+scikit-learn
+joblib
+catboost
