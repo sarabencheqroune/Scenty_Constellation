@@ -91,12 +91,6 @@ The original graph study uses Neo4j and Graph Data Science (GDS) with a Jaccard-
 
 ### How recommendations work
 
-For query perfume `q` and candidate perfume `j`, the system combines direct hybrid similarity with normalized personalized PageRank:
-
-$$
-\operatorname{score}(q,j)=(1-w)S_{qj}+w\widehat{\pi}_{j}
-$$
-
 - `w` is the graph weight, configurable between 0 and 1 (default: 0.4).
 - Personalized PageRank uses a restart probability of 0.15 (`alpha = 0.85`).
 - The query perfume is excluded, and remaining PageRank values are normalized by their maximum.
